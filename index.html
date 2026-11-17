@@ -2551,16 +2551,32 @@ async function cloudPushAll(){
   });
 }
 
+var _lastPull={prodaja:0,povijest:0,fakture:0};
 async function cloudPull(){
   const c=sbClient(); if(!c) throw new Error('Supabase nije učitan');
   return withRetry(async ()=>{
-    const [rp,rh,rf,rr]=await Promise.all([
-      c.from('prodaja').select('id,podaci'),
-      c.from('povijest').select('id,podaci'),
-      c.from('fakture').select('id,podaci'),
-      c.from('robno_registri').select('kljuc,podaci')
+    /* Poslužitelj vraća najviše 1000 redaka po upitu — čitamo u stranicama dok ih ima. */
+    const PAGE=1000;
+    const pullAll=async (table,cols,ord)=>{
+      const out=[]; let from=0;
+      for(;;){
+        const {data,error}=await c.from(table).select(cols).order(ord,{ascending:true}).range(from,from+PAGE-1);
+        if(error) throw error;
+        const got=data||[]; out.push(...got);
+        if(got.length<PAGE) break;
+        from+=PAGE;
+        if(from>200000) break;   /* zaštita od beskonačne petlje */
+      }
+      return out;
+    };
+    const [dp,dh,df,dr]=await Promise.all([
+      pullAll('prodaja','id,podaci','id'),
+      pullAll('povijest','id,podaci','id'),
+      pullAll('fakture','id,podaci','id'),
+      pullAll('robno_registri','kljuc,podaci','kljuc')
     ]);
-    for(const r of [rp,rh,rf,rr]) if(r.error) throw r.error;
+    const rp={data:dp},rh={data:dh},rf={data:df},rr={data:dr};
+    _lastPull={prodaja:dp.length,povijest:dh.length,fakture:df.length};
     const total=(rp.data||[]).length+(rh.data||[]).length+(rf.data||[]).length+(rr.data||[]).length;
     if(total===0) return {empty:true, payload:null, cfg:null};
 
@@ -2591,6 +2607,7 @@ function syncPull(){
       await new Promise(res=>loadAll(()=>res()));
       _snap=_snapFromD();
       renderAll(); updFakDobSel();
+      toast(`✓ Iz oblaka učitano: ${_lastPull.prodaja} prodaja · ${_lastPull.fakture} faktura · ${_lastPull.povijest} zapisa povijesti`);
     }
   });
 }
