@@ -3531,8 +3531,18 @@ function importPnExcel(input){
 function pnImportRows(rows, datum, file, apId, stroj){
   const ap = getAp(apId); if(!ap){ toast('Aparat nije pronađen.','err'); return; }
   if(stroj && !ap.strojBroj) ap.strojBroj = stroj;
-  const vecPostoji = D.prodaja.some(p => p.datum === datum && p.aparat_id === apId && String(p.kanal||'').includes('(auto)'));
-  if(vecPostoji && !confirm('Prodaja za '+datum+' ('+ap.oznaka+') je već uvezena!\nŽeliš li uvesti ponovo (duplikat)?')) return;
+  const stari = D.prodaja.filter(p => p.datum === datum && p.aparat_id === apId && String(p.kanal||'').includes('(auto)'));
+  if(stari.length){
+    const komStaro = stari.reduce((s,p)=>s+(parseInt(p.kom)||0),0);
+    if(!confirm('Prodaja za '+hrDatKr(datum)+' ('+ap.oznaka+') je već uvezena — '+stari.length+' stavki, '+komStaro+' napitaka.\n\nOK = zamijeni stari uvoz novim (bez duplikata)\nOdustani = ne mijenjaj ništa')) return;
+    /* vrati zalihu koju je stari uvoz skinuo, pa ukloni te zapise */
+    stari.forEach(p=>{
+      const pr = D.products.find(x=>x.id===p.artikl_id) || D.products.find(x=>x.flavor===p.okus);
+      if(pr) pr.stock = (pr.stock||0) + (parseFloat(p.potrebnoG)||0);
+    });
+    const izbaci = new Set(stari.map(p=>p.id));
+    D.prodaja = D.prodaja.filter(p=>!izbaci.has(p.id));
+  }
   let uvezeno=0, preskoceno=0; const greske=[];
   for(let i=3; i<rows.length; i++){
     const row = rows[i];
@@ -3555,7 +3565,7 @@ function pnImportRows(rows, datum, file, apId, stroj){
     uvezeno++;
   }
   saveData(); renderAll();
-  let msg = '✅ '+ap.oznaka+': uvezeno '+uvezeno+' artikala za '+hrDatKr(datum);
+  let msg = '✅ '+ap.oznaka+': '+(stari.length?'zamijenjen uvoz — ':'uvezeno ')+uvezeno+' artikala za '+hrDatKr(datum);
   if(preskoceno > 0) msg += ' · preskočeno '+preskoceno+': '+greske.join(', ');
   toast(msg, greske.length ? 'warn' : 'ok');
 }
