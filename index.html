@@ -1217,7 +1217,7 @@ body.dark{--grp:#162540;--inp:#1A2B47}
           <option>Čokolada</option><option>Vanilija</option><option>Jagoda</option>
           <option>Banana</option><option>Lješnjak</option><option>Karamel</option>
           <option>Malina</option><option>Kokos</option>
-          <option>Neutral / Bez okusa</option><option>Ostalo</option>
+          <option>Neutral / Bez okusa</option><option>Suplementi</option><option>Ostalo</option>
         </select>
       </div>
       <div class="fg"><label>Or type custom flavor</label><input id="art-okus-manual" placeholder="npr. Mango Coconut..."></div>
@@ -1226,8 +1226,12 @@ body.dark{--grp:#162540;--inp:#1A2B47}
       <div class="fg"><label>Kategorija</label>
         <select id="art-kat">
           <option>Proteinski napitak</option><option>Proteinska pločica</option>
-          <option>Mass Gainer</option><option>BCAA</option><option>Kreatin</option>
-          <option>Pre-Workout</option><option>Vitamini</option><option>Ostalo</option>
+          <option>Mass Gainer</option><option>Cre-Amino</option><option>Pre-Workout</option>
+          <option>Creatine Monohydrate</option><option>Marine Collagen</option>
+          <option>BCAA</option><option>EAA</option><option>Aminokiseline</option>
+          <option>Kreatin</option><option>Kolagen</option><option>Vitamini</option>
+          <option>Minerali</option><option>Omega 3</option><option>Izotonik / elektroliti</option>
+          <option>Sagorijevači masti</option><option>Ostalo</option>
         </select>
       </div>
       <div class="fg"><label>Dobavljač</label>
@@ -4212,9 +4216,20 @@ function saveArtForm(){
       // rebuild id if name/flavor changed
       const newId=pid(name,flavor);
       if(newId!==p.id){
-        // update normativi key if exists
-        if(D.normativi[p.id]){D.normativi[newId]=D.normativi[p.id];delete D.normativi[p.id];}
+        if(gp(newId)){toast('Artikl s tim imenom i okusom već postoji!','warn');return;}
+        const oldId=p.id;
+        /* prvo pronađi sve što pripada starom artiklu (dok je još pod starom šifrom) */
+        const st=[], pr=[], sr=[];
+        D.fakture.forEach(f=>(f.stavke||[]).forEach(s=>{ if(prodKey(s.artikl,s.okus,s.artikl_id)===oldId) st.push(s); }));
+        D.prodaja.forEach(e=>{ if(prodKey(e.artikl,e.okus,e.artikl_id)===oldId) pr.push(e); });
+        D.stroj.forEach(e=>{ if((e.artikl_id||'')===oldId) sr.push(e); });
+        /* pa prebaci na novu šifru */
+        st.forEach(s=>{ s.artikl=name; s.okus=flavor; s.artikl_id=newId; if(category) s.kategorija=category; });
+        pr.forEach(e=>{ e.artikl=name; e.okus=flavor; e.artikl_id=newId; });
+        sr.forEach(e=>{ e.artikl_id=newId; });
+        if(D.normativi[oldId]){D.normativi[newId]=D.normativi[oldId];delete D.normativi[oldId];}
         p.id=newId;
+        if(st.length||pr.length||sr.length) setTimeout(()=>toast('Veza prenesena: '+st.length+' stavki faktura, '+pr.length+' prodaja, '+sr.length+' otpisa.'),400);
       }
       p.name=name;p.flavor=flavor;p.category=category;p.dobavljac=dobavljac;
       p.unit=unit;p.stock=stock;p.city=city;p.sifra=sifra;p.cijena=cijena;p.nap=nap;
