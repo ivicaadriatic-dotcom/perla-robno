@@ -1906,6 +1906,37 @@ function td(){return new Date().toISOString().slice(0,10)}
 function now(){return new Date().toLocaleString('hr-HR')}
 function pid(n,f){return(n+'|'+(f||'')).toLowerCase().replace(/\s+/g,'_')}
 function gp(id){return D.products.find(p=>p.id===id)}
+/* Ključ zalihe je ARTIKL, ne okus — dva različita proizvoda smiju dijeliti okus. */
+function prodKey(artikl, okus, artiklId){
+  if(artiklId && gp(artiklId)) return artiklId;
+  const direct = pid(artikl||'', okus||'');
+  if(gp(direct)) return direct;
+  const both = D.products.find(p=>(p.name||'')===(artikl||'') && (p.flavor||'')===(okus||''));
+  if(both) return both.id;
+  const po = D.products.filter(p=>(p.flavor||'')===(okus||''));
+  if(po.length===1) return po[0].id;          /* stari zapisi bez naziva */
+  const pn = D.products.filter(p=>(p.name||'')===(artikl||''));
+  if(pn.length===1) return pn[0].id;
+  return direct;
+}
+/* Oznaka za grafikone: okus ako je jedinstven, inače naziv artikla. */
+function prodLabel(p, svi){
+  const f=String(p.flavor||'').trim(), n=String(p.name||'').trim();
+  if(!f) return n||'—';
+  const lista = svi||D.products;
+  const istiOkus = lista.filter(x=>String(x.flavor||'').trim()===f);
+  if(istiOkus.length<2) return f;
+  const istoIme = istiOkus.filter(x=>String(x.name||'').trim()===n);
+  return istoIme.length<2 ? (n||f) : (n+' · '+f);
+}
+const FALLBACK_COLORS=['#AF52DE','#32ADE6','#FF9500','#34C759','#FF375F','#5E5CE6','#00C7BE','#FFD60A','#BF5AF2','#64D2FF'];
+function prodColor(p){
+  const c=CHART_COLORS[p && p.flavor];
+  if(c) return c;
+  const k=String((p&&p.id)||(p&&p.name)||'');
+  let h=0; for(let i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))>>>0;
+  return FALLBACK_COLORS[h%FALLBACK_COLORS.length];
+}
 function gn(id){return D.normativi[id]||null}
 function ss(id){
   const p=gp(id);if(!p)return'none';
@@ -1993,7 +2024,7 @@ function saveFak(){
     const kat=row.querySelector('.skat').value;
     const kol=parseFloat(row.querySelector('.skol').value)||0;
     const jed=row.querySelector('.sjed').value;
-    if(ime&&kol>0)stavke.push({artikl:ime,okus:ok,kategorija:kat,kolicina:kol,jedinica:jed});
+    if(ime&&kol>0)stavke.push({artikl:ime,okus:ok,kategorija:kat,kolicina:kol,jedinica:jed,artikl_id:pid(ime,ok)});
   });
   if(!stavke.length){toast('Dodajte barem jednu stavku!','warn');return;}
   D.fakture.push({id:uid(),broj:br,dobavljac:dob,datum:dat,grad:gr,aparat_id:fAp.id,stavke});
@@ -2077,7 +2108,7 @@ function saveEFak(){
   if(!f)return;
   // Vrati stari stock
   (f.stavke||[]).forEach(s=>{
-    const id=pid(s.artikl,s.okus);const p=gp(id);
+    const id=prodKey(s.artikl,s.okus,s.artikl_id);const p=gp(id);
     if(p){
       let g=s.kolicina;
       if(s.jedinica==='kg') g=s.kolicina*1000;
@@ -2092,6 +2123,7 @@ function saveEFak(){
   { const eAp=getAp(document.getElementById('efgr').value)||getAp(apDefaultId()); f.aparat_id=eAp.id; f.grad=apLok(eAp); }
   // Prikupi nove stavke
   const rows=document.getElementById('ef-stavke').children;
+  const staro=(f.stavke||[]).slice();
   f.stavke=[];
   for(const row of rows){
     const art=row.querySelector('.ef-ime').value;
@@ -2099,12 +2131,15 @@ function saveEFak(){
     const kol=parseFloat(row.querySelector('.ef-kol').value)||0;
     const jed=row.querySelector('.ef-jed').value;
     if(!art||kol<=0) continue;
-    f.stavke.push({artikl:art,okus,kolicina:kol,jedinica:jed,kategorija:'Proteinski napitak'});
+    { const stara=(staro||[]).find(x=>x.artikl===art&&x.okus===okus)||{};
+      f.stavke.push({artikl:art,okus,kolicina:kol,jedinica:jed,
+        kategorija: stara.kategorija || (gp(prodKey(art,okus))||{}).category || 'Ostalo',
+        artikl_id: prodKey(art,okus,stara.artikl_id)}); }
   }
   // Primijeni novi stock
   f.stavke.forEach(s=>{
-    const id=pid(s.artikl,s.okus);let p=gp(id);
-    if(!p){p={id,name:s.artikl,flavor:s.okus,category:'Proteinski napitak',unit:'g',stock:0,city:(getAp(f.aparat_id)||{}).grad||'Split',lastEntry:f.datum};D.products.push(p);}
+    const id=prodKey(s.artikl,s.okus,s.artikl_id);let p=gp(id);
+    if(!p){p={id,name:s.artikl,flavor:s.okus,category:s.kategorija||'Ostalo',unit:'g',stock:0,city:(getAp(f.aparat_id)||{}).grad||'Split',lastEntry:f.datum};D.products.push(p);}
     let g=s.kolicina;
     if(s.jedinica==='kg') g=s.kolicina*1000;
     else if(s.jedinica==='pakiranje') g=s.kolicina*G_PO_PAKIRANJU;
@@ -3049,10 +3084,15 @@ function stockAp(apId){
   const ul={},out={};
   D.fakture.forEach(f=>{ if(f.aparat_id!==apId) return; (f.stavke||[]).forEach(st=>{
     let g=parseFloat(st.kolicina)||0; if(st.jedinica==='pakiranje') g*=G_PO_PAKIRANJU; else if(st.jedinica==='kg') g*=1000;
-    ul[st.okus||'']=(ul[st.okus||'']||0)+g; }); });
-  D.prodaja.forEach(e=>{ if(e.aparat_id===apId) ul[e.okus||'']=(ul[e.okus||'']||0)-(parseFloat(e.potrebnoG)||0); });
-  D.stroj.forEach(e=>{ if(e.aparat_id!==apId) return; const pr=gp(e.artikl_id||''); const ok=pr?(pr.flavor||''):''; ul[ok]=(ul[ok]||0)-(parseFloat(e.kolicina)||0); });
-  D.products.forEach(pr=>{ out[pr.id]=Math.round(ul[pr.flavor||'']||0); });   /* minus dozvoljen */
+    const k=prodKey(st.artikl, st.okus, st.artikl_id);
+    ul[k]=(ul[k]||0)+g; }); });
+  D.prodaja.forEach(e=>{ if(e.aparat_id!==apId) return;
+    const k=prodKey(e.artikl, e.okus, e.artikl_id);
+    ul[k]=(ul[k]||0)-(parseFloat(e.potrebnoG)||0); });
+  D.stroj.forEach(e=>{ if(e.aparat_id!==apId) return;
+    const pr=gp(e.artikl_id||''); const k=pr?pr.id:prodKey(e.artikl,'',e.artikl_id);
+    ul[k]=(ul[k]||0)-(parseFloat(e.kolicina)||0); });
+  D.products.forEach(pr=>{ out[pr.id]=Math.round(ul[pr.id]||0); });   /* minus dozvoljen */
   return out;
 }
 var _apDepth=0;
@@ -3061,14 +3101,14 @@ function withApView(fn, apId){
   if(_apDepth>0 || !id || id==='all' || !getAp(id)) return fn();
   const keep={f:D.fakture,s:D.stroj,p:D.prodaja,pv:D.povijest,st:D.products.map(x=>x.stock),ci:D.products.map(x=>x.city),le:D.products.map(x=>x.lastEntry)};
   const map=stockAp(id), ap=getAp(id);
-  const last={}; keep.f.forEach(f=>{ if(f.aparat_id!==id) return; (f.stavke||[]).forEach(st=>{ const k=st.okus||''; if(!last[k]||(f.datum||'')>last[k]) last[k]=f.datum; }); });
+  const last={}; keep.f.forEach(f=>{ if(f.aparat_id!==id) return; (f.stavke||[]).forEach(st=>{ const k=prodKey(st.artikl, st.okus, st.artikl_id); if(!last[k]||(f.datum||'')>last[k]) last[k]=f.datum; }); });
   _apDepth++;
   try{
     D.fakture=keep.f.filter(x=>x.aparat_id===id);
     D.stroj=keep.s.filter(x=>x.aparat_id===id);
     D.prodaja=keep.p.filter(x=>x.aparat_id===id);
     D.povijest=keep.pv.filter(x=>x.aparat_id===id);
-    D.products.forEach(x=>{x.stock=(map[x.id]===undefined?0:map[x.id]); x.city=apLok(ap); x.lastEntry=last[x.flavor||'']||'—';});
+    D.products.forEach(x=>{x.stock=(map[x.id]===undefined?0:map[x.id]); x.city=apLok(ap); x.lastEntry=last[x.id]||'—';});
     return fn();
   } finally {
     D.fakture=keep.f; D.stroj=keep.s; D.prodaja=keep.p; D.povijest=keep.pv;
@@ -3311,8 +3351,8 @@ function renderProdaja(){
       const pak=(Math.abs(p.stock)/G_PO_PAKIRANJU).toFixed(2);
       const col=nap<=0?'var(--red)':nap<20?'var(--orange)':'var(--green)';
       return`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--br)">
-        <div style="width:10px;height:10px;border-radius:3px;background:${flavorChart(p.flavor)};flex-shrink:0"></div>
-        <div style="flex:1;font-size:12px;font-weight:500">${p.flavor||p.name}</div>
+        <div style="width:10px;height:10px;border-radius:3px;background:${prodColor(p)};flex-shrink:0"></div>
+        <div style="flex:1;font-size:12px;font-weight:500">${prodLabel(p)}</div>
         <div style="text-align:right">
           <div style="font-size:14px;font-weight:700;color:${col}">${nap} napitaka</div>
           <div style="font-size:10px;color:${Number(p.stock)<0?'var(--red)':'var(--tx3)'};font-weight:${Number(p.stock)<0?'700':'400'}">${gTxt(p.stock)}${Number(p.stock)<0?' 🔻 DUG':' · '+pak+' pak.'}</div>
@@ -3792,10 +3832,10 @@ function renderCharts(){
   }, 80);
 
   // Labels = okus (samo okus, bez naziva artikla jer je uvijek "Protein Prah")
-  const labels   = prods.map(p => p.flavor || p.name);
+  const labels   = prods.map(p => prodLabel(p, prods));
   const values   = prods.map(p => Number(p.stock) || 0);
-  const bgColors  = prods.map(p => flavorChart(p.flavor));
-  const bgColorsT = prods.map(p => flavorChart(p.flavor)+'BB'); // s alpha za bar fill
+  const bgColors  = prods.map(p => prodColor(p));
+  const bgColorsT = prods.map(p => prodColor(p)+'BB'); // s alpha za bar fill
   const normMin  = prods.map(p => {
     const n = D.normativi[p.id];
     return (n && n.min > 0) ? Number(n.min) : null;
@@ -3866,7 +3906,9 @@ function renderCharts(){
               font:{size:10},
               maxRotation:40,
               minRotation:25,
-              color:tickColor
+              color:tickColor,
+              callback:function(v){ const t=String(this.getLabelForValue(v));
+                return t.length>20 ? t.slice(0,19)+'…' : t; }
             }
           },
           y:{
@@ -3901,13 +3943,13 @@ function renderCharts(){
     const dispData = allZero ? prods.map(()=>1) : pieData;
     const dispColors = allZero
       ? prods.map(()=>'#E5E7EB')
-      : prods.map(p=>flavorChart(p.flavor));
+      : prods.map(p=>prodColor(p));
 
     pieChartInst = new Chart(pieCanvas,{
       type:'doughnut',
       plugins:[bgPlugin],
       data:{
-        labels: prods.map(p=>p.flavor||p.name),
+        labels: prods.map(p=>prodLabel(p, prods)),
         datasets:[{
           data: dispData,
           backgroundColor: dispColors,
@@ -3942,7 +3984,7 @@ function renderCharts(){
       const statusDot = stk===0 ? '⬜' : '';
       return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;padding:4px 6px;border-radius:6px;${stk===0?'opacity:.5':''}">
         <div style="width:10px;height:10px;border-radius:3px;background:${stk===0?'#E5E7EB':col};flex-shrink:0"></div>
-        <span style="font-size:11px;color:var(--tx);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${p.flavor||p.name}">${p.flavor||p.name}</span>
+        <span style="font-size:11px;color:var(--tx);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${prodLabel(p, prods)}">${prodLabel(p, prods)}</span>
         <strong style="font-size:12px;color:var(--tx);min-width:28px;text-align:right">${stk}</strong>
         <span style="font-size:10px;color:var(--tx3);min-width:28px;text-align:right">${pct}%</span>
       </div>`;
