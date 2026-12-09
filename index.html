@@ -1980,11 +1980,12 @@ function addSt(){
     </div>
     <div class="fg"><label>Okus / Varijanta</label>
       <select class="sok">
-        <option value="">— prvo odaberi artikl —</option>
+        <option value="">— odaberi okus / varijantu —</option>
+        ${okusOptionsHtml('', [])}
       </select>
     </div>
     <div class="fg"><label>Kategorija</label>
-      <select class="skat"><option>Proteinski napitak</option><option>Proteinska pločica</option><option>Mass Gainer</option><option>BCAA</option><option>Kreatin</option><option>Pre-Workout</option><option>Vitamini</option><option>Ostalo</option></select>
+      <select class="skat">${katOptionsHtml('')}</select>
     </div>
     <div class="fg"><label>Količina</label><input type="number" class="skol" placeholder="0" min="0" step="1"></div>
     <div class="fg"><label>Jedinica</label><select class="sjed"><option>g</option><option>kg</option><option>pakiranje</option><option>kom</option><option>l</option></select></div>
@@ -1998,10 +1999,28 @@ function updateStOkus(sel){
   const katSel=row.querySelector('.skat');
   const matching=D.products.filter(p=>p.name===name);
   if(matching.length){
-    okusSel.innerHTML='<option value="">— odaberi okus —</option>'+
-      matching.map(p=>`<option value="${p.flavor||''}">${p.flavor||'Bez okusa'}</option>`).join('');
-    if(matching[0].category) katSel.value=matching[0].category;
+    okusSel.innerHTML='<option value="">— odaberi okus / varijantu —</option>'+
+      okusOptionsHtml('', matching.map(p=>p.flavor||''));
+    if(matching[0].category){ katSel.innerHTML=katOptionsHtml(matching[0].category); }
   }
+}
+/* Varijante koje se nude uvijek, bez obzira na artikl */
+const OKUS_FIKSNI = ['Suplementi','Bez okusa','Ostalo'];
+const KATEGORIJE = ["Proteinski napitak", "Proteinska pločica", "Mass Gainer", "Cre-Amino", "Pre-Workout", "Creatine Monohydrate", "Marine Collagen", "BCAA", "EAA", "Aminokiseline", "Kreatin", "Kolagen", "Vitamini", "Minerali", "Omega 3", "Izotonik / elektroliti", "Sagorijevači masti", "Ostalo"];
+function okusOptionsHtml(izabrani, izProizvoda){
+  const vidjeno=new Set(), out=[];
+  (izProizvoda||[]).concat(OKUS_FIKSNI).forEach(o=>{
+    const v=String(o||'').trim(); if(!v||vidjeno.has(v))return; vidjeno.add(v);
+    out.push('<option value="'+escA(v)+'"'+(v===izabrani?' selected':'')+'>'+escA(v)+'</option>');
+  });
+  if(izabrani && !vidjeno.has(izabrani))
+    out.unshift('<option value="'+escA(izabrani)+'" selected>'+escA(izabrani)+'</option>');
+  return out.join('');
+}
+function katOptionsHtml(izabrana){
+  const lista = KATEGORIJE.slice();
+  if(izabrana && lista.indexOf(izabrana)<0) lista.unshift(izabrana);
+  return lista.map(k=>'<option'+(k===izabrana?' selected':'')+'>'+escA(k)+'</option>').join('');
 }
 function updDl(){
   let dl=document.getElementById('artdl');
@@ -2032,7 +2051,8 @@ function saveFak(){
   stavke.forEach(s=>{
     const id=pid(s.artikl,s.okus);
     let p=gp(id);
-    if(!p){p={id,name:s.artikl,flavor:s.okus,category:s.kategorija,unit:'g',stock:0,city:fAp.grad||'Split',lastEntry:dat};D.products.push(p);}
+    if(!p){p={id,name:s.artikl,flavor:s.okus,category:s.kategorija||'Ostalo',unit:'g',stock:0,city:fAp.grad||'Split',lastEntry:dat};D.products.push(p);}
+    else if(s.kategorija) p.category=s.kategorija;
     // Konverzija u grame
     let addG=s.kolicina;
     if(s.jedinica==='kg') addG=s.kolicina*1000;
@@ -2086,13 +2106,15 @@ function editFak(id){
 }
 function efRenderStavka(wrap,s,i){
   const div=document.createElement('div');
-  div.style.cssText='display:grid;grid-template-columns:2fr 1fr 80px 80px 24px;gap:6px;align-items:center;padding:8px;background:var(--bg);border-radius:8px;border:1px solid var(--br)';
-  const nameOpts=D.products.map(p=>'<option value="'+p.name+'" '+(p.name===s.artikl?'selected':'')+'>'+p.name+'</option>').join('');
+  div.style.cssText='display:grid;grid-template-columns:2fr 1fr 1fr 74px 72px 24px;gap:6px;align-items:center;padding:8px;background:var(--bg);border-radius:8px;border:1px solid var(--br)';
+  const nameOpts=D.products.map(p=>'<option value="'+escA(p.name)+'" '+(p.name===s.artikl?'selected':'')+'>'+escA(p.name)+'</option>').join('');
   const okusList=[...new Set(D.products.map(p=>p.flavor||''))].filter(Boolean);
-  const okusOpts=okusList.map(o=>'<option '+(o===s.okus?'selected':'')+'>'+o+'</option>').join('');
+  const okusOpts=okusOptionsHtml(s.okus||'', okusList);
+  const katOpts=katOptionsHtml(s.kategorija || (gp(prodKey(s.artikl,s.okus,s.artikl_id))||{}).category || '');
   div.innerHTML=
     '<select class="ef-ime" style="font-size:12px;padding:5px 7px;border:1px solid var(--br);border-radius:7px;background:var(--card);color:var(--tx)"><option value="">— artikl —</option>'+nameOpts+'</select>'+
     '<select class="ef-okus" style="font-size:12px;padding:5px 7px;border:1px solid var(--br);border-radius:7px;background:var(--card);color:var(--tx)"><option value="">— okus —</option>'+okusOpts+'</select>'+
+    '<select class="ef-kat" style="font-size:12px;padding:5px 7px;border:1px solid var(--br);border-radius:7px;background:var(--card);color:var(--tx)">'+katOpts+'</select>'+
     '<input class="ef-kol" type="number" value="'+(s.kolicina||0)+'" min="0" style="font-size:12px;padding:5px 7px;border:1px solid var(--br);border-radius:7px;background:var(--card);color:var(--tx);text-align:right">'+
     '<select class="ef-jed" style="font-size:12px;padding:5px 7px;border:1px solid var(--br);border-radius:7px;background:var(--card);color:var(--tx)"><option '+(s.jedinica==='g'?'selected':'')+'>g</option><option '+(s.jedinica==='kg'?'selected':'')+'>kg</option><option '+(s.jedinica==='pakiranje'?'selected':'')+'>pakiranje</option></select>'+
     '<button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:16px;line-height:1">✕</button>';
@@ -2101,7 +2123,7 @@ function efRenderStavka(wrap,s,i){
 }
 function efAddStavka(){
   const wrap=document.getElementById('ef-stavke');
-  efRenderStavka(wrap,{artikl:'Protein Prah',okus:'',kolicina:1,jedinica:'pakiranje'},wrap.children.length);
+  efRenderStavka(wrap,{artikl:'',okus:'',kategorija:'',kolicina:1,jedinica:'pakiranje'},wrap.children.length);
 }
 function saveEFak(){
   const f=D.fakture.find(x=>x.id===eFakId);
@@ -2132,8 +2154,9 @@ function saveEFak(){
     const jed=row.querySelector('.ef-jed').value;
     if(!art||kol<=0) continue;
     { const stara=(staro||[]).find(x=>x.artikl===art&&x.okus===okus)||{};
+      const katEl=row.querySelector('.ef-kat');
       f.stavke.push({artikl:art,okus,kolicina:kol,jedinica:jed,
-        kategorija: stara.kategorija || (gp(prodKey(art,okus))||{}).category || 'Ostalo',
+        kategorija: (katEl&&katEl.value) || stara.kategorija || (gp(prodKey(art,okus))||{}).category || 'Ostalo',
         artikl_id: prodKey(art,okus,stara.artikl_id)}); }
   }
   // Primijeni novi stock
@@ -2144,6 +2167,7 @@ function saveEFak(){
     if(s.jedinica==='kg') g=s.kolicina*1000;
     else if(s.jedinica==='pakiranje') g=s.kolicina*G_PO_PAKIRANJU;
     p.stock+=g; p.lastEntry=f.datum; p.unit='g';
+    if(s.kategorija) p.category=s.kategorija;
   });
   closeMo('mo-efak');renderAll();
   toast('Faktura '+f.broj+' ažurirana!');
