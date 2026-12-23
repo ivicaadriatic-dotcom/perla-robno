@@ -3695,6 +3695,26 @@ function rcSeed(){
 const RC_DOZE = {protein:30, kreatin:5, kreatinUzProtein:3, creAmino:10, kolagen:12, preWorkout:20};
 /* ranije tvorničke vrijednosti — mijenjaju se samo ako ih korisnik nije sam promijenio */
 const RC_STARE = {protein:[27], kreatinUzProtein:[0,5]};
+/* normativi = pragovi upozorenja (ne potrošnja). Postavljaju se jednom; ručno upisani se ne diraju. */
+const NRM_PREDLOZAK = [
+  {nadi:p=>p.name==='Protein Prah', min:600, opt:2270},
+  {nadi:p=>rcNorm(p.category)==='creatine monohydrate', min:100, opt:500},
+  {nadi:p=>rcNorm(p.category)==='cre amino', min:100, opt:300},
+  {nadi:p=>rcNorm(p.category)==='marine collagen', min:120, opt:300},
+  {nadi:p=>rcNorm(p.category)==='pre workout', min:200, opt:400}
+];
+function ensureNormativi(){
+  if(typeof CFG==='undefined' || CFG.normativiV2) return;
+  let n=0;
+  D.products.forEach(p=>{
+    const t=NRM_PREDLOZAK.find(x=>x.nadi(p)); if(!t) return;
+    const s=D.normativi[p.id];
+    const stari = !s || ((+s.min===27||+s.min===0) && (+s.opt===27||+s.opt===0));
+    if(stari){ D.normativi[p.id]={min:t.min, opt:t.opt, jed:'g'}; n++; }
+  });
+  CFG.normativiV2=true; try{ saveCFG(); }catch(e){}
+  if(n) setTimeout(()=>toast('✓ Postavljeni normativi za '+n+' artikala'),900);
+}
 function ensureRecepture(){
   if(!Array.isArray(D.recepture)){ D.recepture = rcSeed(); D.recepture.forEach(r=>r.dozeV3=true); return; }
   rcDopuniDoze();
@@ -4361,7 +4381,7 @@ function renderCharts(){
   }
 }
 
-function renderAll(){ensureAparati();ensureRecepture();renderRecepture();updSels();renderDb();renderFak();renderStr();renderNrm();renderStan();renderArti();renderDob();renderPov();renderProdaja();updCrit();updDl();updFakDobSel();updApUI();renderApPanel();renderPrihodi();renderAparati();saveData();renderCharts();}
+function renderAll(){ensureAparati();ensureRecepture();ensureNormativi();renderRecepture();updSels();renderDb();renderFak();renderStr();renderNrm();renderStan();renderArti();renderDob();renderPov();renderProdaja();updCrit();updDl();updFakDobSel();updApUI();renderApPanel();renderPrihodi();renderAparati();saveData();renderCharts();}
 function updSels(){
   ['sart','nart'].forEach(id=>{
     const sel=document.getElementById(id);if(!sel)return;
