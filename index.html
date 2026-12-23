@@ -526,6 +526,34 @@ body.dark{--grp:#162540;--inp:#1A2B47}
   #stantbl td:nth-child(6){white-space:nowrap}
   #stantbl .b{font-size:10px;padding:3px 7px;white-space:nowrap}
 }
+
+/* ── Recepture i sažetak uvoza ── */
+.rc-s{display:flex;justify-content:space-between;gap:12px;font-size:12px;padding:2px 0}
+.rc-s span{color:var(--tx2)}
+.rc-s b{white-space:nowrap}
+.rc-miss{color:#FF9500!important}
+.rc-help{font-size:12.5px;line-height:1.55;color:var(--tx2)}
+.rc-b{padding:16px 18px!important}
+.rc-grid{display:grid;grid-template-columns:1fr 130px;gap:10px}
+.rc-lbl{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--tx3);margin:16px 0 8px}
+.rc-row{display:grid;grid-template-columns:1fr 84px 16px 30px;gap:8px;align-items:center;margin-bottom:8px}
+.rc-row select,.rc-row input{width:100%;padding:9px 10px;border:1px solid var(--br);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;font-size:13px}
+.rc-row input{text-align:right}
+.rc-u{font-size:12px;color:var(--tx2)}
+.rc-ap{display:flex;flex-direction:column;gap:6px}
+.rc-chk{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--br);border-radius:10px;font-size:13px;cursor:pointer;background:var(--card)}
+.rc-chk input{width:18px;height:18px;accent-color:#007AFF}
+.uv-b{padding:14px 18px!important}
+.uv-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--br)}
+.uv-row b{display:block;font-size:14px}
+.uv-row span{font-size:12px;color:var(--tx2)}
+.uv-eur{font-weight:800;font-size:15px;color:#34C759;white-space:nowrap}
+.uv-tot{border-bottom:none}
+.uv-tot .uv-eur{font-size:17px}
+.uv-warn{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--bg);border-left:4px solid #FF9500;font-size:12.5px}
+.uv-warn ul{margin:6px 0 0 18px}
+.uv-warn li{margin:2px 0}
+@media(max-width:600px){ .rc-grid{grid-template-columns:1fr} .rc-row{grid-template-columns:1fr 70px 14px 28px} }
 </style>
 </head>
 <body>
@@ -606,6 +634,11 @@ body.dark{--grp:#162540;--inp:#1A2B47}
     <button class="nb" onclick="gv('normativi',this)">
       <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span>
       Normativi
+    </button>
+    <button class="nb" onclick="gv('recepture',this)">
+      <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L4.6 18.4A1.8 1.8 0 006.2 21h11.6a1.8 1.8 0 001.6-2.6L14 9.5V3"/><path d="M7.5 15h9"/></svg></span>
+      Recepture
+      <span class="nbadge" id="rc-nb" style="display:none;background:#FF9500">0</span>
     </button>
     <button class="nb" onclick="gv('povijest',this)">
       <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></span>
@@ -1123,6 +1156,28 @@ body.dark{--grp:#162540;--inp:#1A2B47}
     <div class="pha"><button class="ph-new" onclick="openApModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Novi aparat</button></div>
   </div>
   <div class="ap-grid" id="ap-grid"></div>
+</div>
+
+<div id="view-recepture" class="view">
+  <div class="ph"><div><h2>Recepture</h2><p>Koliko grama kojeg artikla troši jedan napitak — po aparatu</p></div>
+    <div class="pha">
+      <button class="btn bsm bs" onclick="exXlsx('rctbl','Recepture')">📊 Excel</button>
+      <button class="btn bp bsm" onclick="openRc()">+ Nova receptura</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct"><div class="ctl"><div class="ct-ico" style="background:#FFF4E5"><svg viewBox="0 0 24 24" fill="none" stroke="#FF9500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L4.6 18.4A1.8 1.8 0 006.2 21h11.6a1.8 1.8 0 001.6-2.6L14 9.5V3"/><path d="M7.5 15h9"/></svg></div>Napitci u aparatima</div></div>
+    <div class="tw"><table id="rctbl">
+      <thead><tr><th>Napitak (naziv u Excel tablici)</th><th>Cijena</th><th>Sastojci · grama po napitku</th><th>Aparati</th><th>Status</th><th>Akcije</th></tr></thead>
+      <tbody id="rctb"></tbody>
+    </table></div>
+  </div>
+  <div class="card rc-help">
+    <b>Kako radi.</b> Kod uvoza Excel tablice svaki red ide na aparat prema stupcu <i>Machine Number</i>.
+    Ako za taj aparat postoji receptura istog naziva, sa zalihe se skine grama po napitku × broj prodanih napitaka, za svaki sastojak.
+    VS-001 nema recepture i radi kao do sad (27 g proteina po napitku); novi aparati troše prema recepturi (protein 30 g, kreatin uz protein 3 g, sam 5 g).
+    Prihod se uvijek knjiži iz tablice, i kad doza još nije upisana — zaliha se ispravi unatrag kad doze upišeš i potvrdiš preračun.
+  </div>
 </div>
 
 <div id="view-normativi" class="view">
@@ -1744,6 +1799,30 @@ body.dark{--grp:#162540;--inp:#1A2B47}
   </div>
 </div>
 
+<!-- MODAL: receptura -->
+<div class="mo" id="mo-rc" onclick="if(event.target===this)closeMo('mo-rc')">
+  <div class="apbox" style="max-width:620px">
+    <div class="apbox-h"><div class="apbox-e">RECEPTURA</div><div class="apbox-t" id="rc-title">Nova receptura</div>
+      <button class="apbox-x" onclick="closeMo('mo-rc')" aria-label="Zatvori">✕</button></div>
+    <div class="apbox-b rc-b">
+      <div class="rc-grid">
+        <div class="fg"><label>Naziv napitka — točno kao u Excel tablici</label><input id="rc-naziv" placeholder="npr. Strawberry + Creatine"></div>
+        <div class="fg"><label>Cijena (€)</label><input id="rc-cij" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00"></div>
+      </div>
+      <div class="rc-lbl">Sastojci — grama po jednom napitku</div>
+      <div id="rc-sas"></div>
+      <button type="button" class="btn bs bsm" onclick="rcAddSas()" style="margin-top:6px">+ Dodaj sastojak</button>
+      <div class="rc-lbl">Vrijedi za aparate</div>
+      <div id="rc-ap" class="rc-ap"></div>
+    </div>
+    <div class="apbox-f">
+      <button class="apbtn sec" id="rc-del" onclick="delRc()" style="color:#FF3B30">Obriši</button>
+      <button class="apbtn sec" onclick="closeMo('mo-rc')">Odustani</button>
+      <button class="apbtn pri" style="flex:1" onclick="saveRc()">Spremi</button>
+    </div>
+  </div>
+</div>
+
 <!-- MOBILNE TRAKE -->
 <header class="mtop">
   <img class="mtop-logo" id="mtop-logo" alt="Perla Notte">
@@ -1806,7 +1885,8 @@ const D={
   dobavljaci:[
     {id:'polleo001',name:'Polleo Adria d.o.o.',oib:'HR54321987650',adr:'Kneza Mislava 11',city:'Zagreb',drzava:'Hrvatska',tel:'+385 1 555 0100',email:'info@polleo.hr',web:'www.polleo.hr',kontakt:'Prodajni tim',kat:'Miješani sortiman',nap:'Vodeći distributer sportske prehrane u HR'}
   ],
-  ops:[]
+  ops:[],
+  recepture:null
 };
 let eFakId=null,eStrId=null,eArtId=null,eDobId=null,delCb=null;
 let fSts='',fCity='',fCat='',fDobKat='',fArtiKat='',fArtiOkus='';
@@ -2543,6 +2623,7 @@ function _snapFromD(){
       normativi:  JSON.stringify(D.normativi),
       ops:        JSON.stringify(D.ops),
       aparati:    JSON.stringify(D.aparati||[]),
+      recepture:  JSON.stringify(D.recepture),
       stroj:      JSON.stringify(D.stroj),
       cfg:        JSON.stringify(CFG)
     }
@@ -2600,7 +2681,7 @@ async function cloudPushAll(){
     await _pushList('fakture',  D.fakture,  x=>x.id, 'fakture',  x=>({datum:x.datum||null}));
 
     const reg={products:D.products, dobavljaci:D.dobavljaci, normativi:D.normativi,
-               ops:D.ops, aparati:D.aparati||[], stroj:D.stroj, cfg:CFG};
+               ops:D.ops, aparati:D.aparati||[], recepture:D.recepture, stroj:D.stroj, cfg:CFG};
     const rows=[];
     Object.entries(reg).forEach(([k,v])=>{
       const j=JSON.stringify(v);
@@ -2653,7 +2734,8 @@ async function cloudPull(){
       povijest:   (rh.data||[]).map(r=>r.podaci),
       dobavljaci: reg.dobavljaci || [],
       ops:        reg.ops        || [],
-      aparati:    reg.aparati    || []
+      aparati:    reg.aparati    || [],
+      recepture:  reg.recepture===undefined ? null : reg.recepture
     };
     await idbSet(KEY_DATA, JSON.stringify(payload));
     if(reg.cfg) await idbSet(KEY_CFG, JSON.stringify(reg.cfg));
@@ -2731,6 +2813,7 @@ function _snapFromPayload(p, cfg){
       normativi:  JSON.stringify(p.normativi),
       ops:        JSON.stringify(p.ops),
       aparati:    JSON.stringify(p.aparati||[]),
+      recepture:  JSON.stringify(p.recepture===undefined?null:p.recepture),
       stroj:      JSON.stringify(p.stroj),
       cfg:        cfg ? JSON.stringify(cfg) : undefined
     }
@@ -2739,7 +2822,7 @@ function _snapFromPayload(p, cfg){
 function _preloadPayload(){
   const pre = PRELOADED_DATA;
   return { products:pre.products||[], fakture:pre.fakture||[], stroj:pre.stroj||[], prodaja:pre.prodaja||[],
-           normativi:pre.normativi||{}, povijest:pre.povijest||[], dobavljaci:pre.dobavljaci||[], ops:pre.ops||[], aparati:pre.aparati||[] };
+           normativi:pre.normativi||{}, povijest:pre.povijest||[], dobavljaci:pre.dobavljaci||[], ops:pre.ops||[], aparati:pre.aparati||[], recepture:Array.isArray(pre.recepture)?pre.recepture:null };
 }
 async function agStart(){
   const g=document.getElementById('auth-gate');
@@ -3115,6 +3198,8 @@ function stockAp(apId){
     const k=prodKey(st.artikl, st.okus, st.artikl_id);
     ul[k]=(ul[k]||0)+g; }); });
   D.prodaja.forEach(e=>{ if(e.aparat_id!==apId) return;
+    if(Array.isArray(e.sastojci)&&e.sastojci.length){
+      e.sastojci.forEach(x=>{ ul[x.artikl_id]=(ul[x.artikl_id]||0)-(parseFloat(x.g)||0); }); return; }
     const k=prodKey(e.artikl, e.okus, e.artikl_id);
     ul[k]=(ul[k]||0)-(parseFloat(e.potrebnoG)||0); });
   D.stroj.forEach(e=>{ if(e.aparat_id!==apId) return;
@@ -3127,7 +3212,7 @@ var _apDepth=0;
 function withApView(fn, apId){
   const id = apId===undefined ? AP_SEL : apId;
   if(_apDepth>0 || !id || id==='all' || !getAp(id)) return fn();
-  const keep={f:D.fakture,s:D.stroj,p:D.prodaja,pv:D.povijest,st:D.products.map(x=>x.stock),ci:D.products.map(x=>x.city),le:D.products.map(x=>x.lastEntry)};
+  const keep={pr:D.products,f:D.fakture,s:D.stroj,p:D.prodaja,pv:D.povijest,st:D.products.map(x=>x.stock),ci:D.products.map(x=>x.city),le:D.products.map(x=>x.lastEntry)};
   const map=stockAp(id), ap=getAp(id);
   const last={}; keep.f.forEach(f=>{ if(f.aparat_id!==id) return; (f.stavke||[]).forEach(st=>{ const k=prodKey(st.artikl, st.okus, st.artikl_id); if(!last[k]||(f.datum||'')>last[k]) last[k]=f.datum; }); });
   _apDepth++;
@@ -3137,12 +3222,26 @@ function withApView(fn, apId){
     D.prodaja=keep.p.filter(x=>x.aparat_id===id);
     D.povijest=keep.pv.filter(x=>x.aparat_id===id);
     D.products.forEach(x=>{x.stock=(map[x.id]===undefined?0:map[x.id]); x.city=apLok(ap); x.lastEntry=last[x.id]||'—';});
+    { const ima=artikliAparata(id, keep);
+      if(ima.size) D.products=keep.pr.filter(x=>ima.has(x.id)); }
     return fn();
   } finally {
+    D.products=keep.pr;
     D.fakture=keep.f; D.stroj=keep.s; D.prodaja=keep.p; D.povijest=keep.pv;
     D.products.forEach((x,i)=>{x.stock=keep.st[i]; x.city=keep.ci[i]; x.lastEntry=keep.le[i];});
     _apDepth--;
   }
+}
+/* artikli koje aparat stvarno ima: dostavljeni fakturom, prodani ili otpisani na njemu */
+function artikliAparata(id, k){
+  const s=new Set();
+  (k.f||[]).forEach(f=>{ if(f.aparat_id!==id) return; (f.stavke||[]).forEach(st=>s.add(prodKey(st.artikl,st.okus,st.artikl_id))); });
+  (k.p||[]).forEach(e=>{ if(e.aparat_id!==id) return;
+    if(Array.isArray(e.sastojci)&&e.sastojci.length) e.sastojci.forEach(x=>s.add(x.artikl_id));
+    else if(e.artikl_id||e.okus) s.add(prodKey(e.artikl,e.okus,e.artikl_id)); });
+  (k.s||[]).forEach(e=>{ if(e.aparat_id===id && e.artikl_id) s.add(e.artikl_id); });
+  const ok=new Set(); (k.pr||[]).forEach(p=>{ if(s.has(p.id)) ok.add(p.id); });
+  return ok;
 }
 function apWrap(f){ return function(){ const a=arguments, t=this; return withApView(()=>f.apply(t,a)); }; }
 renderDb=apWrap(renderDb); renderFak=apWrap(renderFak); renderStr=apWrap(renderStr); renderNrm=apWrap(renderNrm);
@@ -3177,7 +3276,8 @@ function saveData(){
     normativi:  D.normativi,
     povijest:   D.povijest,
     dobavljaci: D.dobavljaci,
-    ops:        D.ops
+    ops:        D.ops,
+    recepture:  D.recepture
   };
   idbSet(KEY_DATA, JSON.stringify(toSave)).catch(e => console.warn('saveData:', e));
   if(_booted) syRun(()=>cloudPushAll());
@@ -3202,6 +3302,7 @@ function loadAll(callback){
         if(p.dobavljaci && p.dobavljaci.length > 0)  D.dobavljaci  = p.dobavljaci;
         if(p.ops && p.ops.length > 0) D.ops = p.ops;
         if(Array.isArray(p.aparati) && p.aparati.length) D.aparati = p.aparati;
+        if(Array.isArray(p.recepture)) D.recepture = p.recepture;
         // Ukloni stara predefinirana imena koja nisu stvarni operateri tvrtke
         const staraImena=['Marko Horvat','Ivana Perić','Tomislav Kovač','Ana Blažević','Josip Šimić'];
         D.ops = D.ops.filter(o => !staraImena.includes(o));
@@ -3375,14 +3476,14 @@ function renderProdaja(){
   if(kap){
     if(!D.products.length){kap.innerHTML='<div style="font-size:11px;color:var(--tx3);text-align:center;padding:20px">Nema artikala.</div>';}
     else{kap.innerHTML=D.products.map(p=>{
-      const nap=napOd(p.stock);
+      const _n=napP(p), nap=_n===null?0:_n;
       const pak=(Math.abs(p.stock)/G_PO_PAKIRANJU).toFixed(2);
-      const col=nap<=0?'var(--red)':nap<20?'var(--orange)':'var(--green)';
+      const col=_n===null?'var(--tx3)':nap<=0?'var(--red)':nap<20?'var(--orange)':'var(--green)';
       return`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--br)">
         <div style="width:10px;height:10px;border-radius:3px;background:${prodColor(p)};flex-shrink:0"></div>
         <div style="flex:1;font-size:12px;font-weight:500">${prodLabel(p)}</div>
         <div style="text-align:right">
-          <div style="font-size:14px;font-weight:700;color:${col}">${nap} napitaka</div>
+          <div style="font-size:14px;font-weight:700;color:${col}">${_n===null?'doza ?':hrPl(nap,'napitak','napitka','napitaka')}</div>
           <div style="font-size:10px;color:${Number(p.stock)<0?'var(--red)':'var(--tx3)'};font-weight:${Number(p.stock)<0?'700':'400'}">${gTxt(p.stock)}${Number(p.stock)<0?' 🔻 DUG':' · '+pak+' pak.'}</div>
         </div>
       </div>`;}).join('');}
@@ -3393,55 +3494,20 @@ function renderProdaja(){
   const prodajaFiltered=getProdFiltered();
   if(!prodajaFiltered.length){tb.innerHTML='<tr><td colspan="10"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/></svg><p>Nema evidencije prodaje za odabrani period.</p></div></td></tr>';return;}
 
-  // Izračunaj tekuće stanje stock-a PO ARTIKLU kronološki
-  // Korak 1: ukupni ulazi po artiklu iz faktura
-  const totalUlazi={};
-  D.fakture.forEach(f=>{
-    (f.stavke||[]).forEach(s=>{
-      const pid=s.artikl_id||(()=>{
-        // Pronađi artikl_id iz produkta koji odgovara okus+ime
-        const pr=D.products.find(p=>p.flavor===s.okus&&p.name===s.artikl);
-        return pr?pr.id:'';
-      })();
-      let g=parseFloat(s.kolicina)||0;
-      if(s.jedinica==='pakiranje') g*=G_PO_PAKIRANJU;
-      else if(s.jedinica==='kg') g*=1000;
-      totalUlazi[pid]=(totalUlazi[pid]||0)+g;
-    });
-  });
-
-  // Korak 2: za svaki artikl, skupi prodaje kronološki i izračunaj running stock
-  const prodKrono=[...D.prodaja].sort((a,b)=>(a.datum||'').localeCompare(b.datum||''));
+  // Tekuće stanje po artiklu kronološki (fakture pa prodaje; napitak može imati više sastojaka)
   const snapshots={};
-  D.prodaja.forEach(e=>{ snapshots[e.id]=null; });
-
-  const byArtikl={};
-  prodKrono.forEach(e=>{
-    const artId=e.artikl_id||'';
-    if(!byArtikl[artId])byArtikl[artId]=[];
-    byArtikl[artId].push(e);
-  });
-
-  Object.entries(byArtikl).forEach(([artId,entries])=>{
-    // Uvijek izračunaj ukupne ulaze po okusu iz svih faktura
-    const pr=gp(artId);
-    const okus=pr?pr.flavor:'';
-    let runStock=0;
-    D.fakture.forEach(f=>{
-      (f.stavke||[]).forEach(s=>{
-        if(s.okus===okus){
-          let g=parseFloat(s.kolicina)||0;
-          if(s.jedinica==='pakiranje') g*=G_PO_PAKIRANJU;
-          else if(s.jedinica==='kg') g*=1000;
-          runStock+=g;
-        }
-      });
+  {
+    const run={};
+    D.fakture.forEach(f=>(f.stavke||[]).forEach(s=>{
+      let g=parseFloat(s.kolicina)||0;
+      if(s.jedinica==='pakiranje') g*=G_PO_PAKIRANJU; else if(s.jedinica==='kg') g*=1000;
+      const k=prodKey(s.artikl,s.okus,s.artikl_id); run[k]=(run[k]||0)+g;
+    }));
+    [...D.prodaja].sort((a,b)=>(a.datum||'').localeCompare(b.datum||'')).forEach(e=>{
+      const v=prodSnapStep(run,e);
+      snapshots[e.id]= v==null ? null : Math.round(v);   /* minus dozvoljen */
     });
-    entries.forEach(e=>{
-      runStock-=Number(e.potrebnoG)||0;
-      snapshots[e.id]=Math.round(runStock);   /* minus dozvoljen */
-    });
-  });
+  }
 
   // Grupiraj filtrirane po datumu (reverse za prikaz)
   const grouped={};
@@ -3569,73 +3635,348 @@ const PN_NAME_MAP = {
   'chocolate-jaffa':         'Chocolate Jaffa',
 };
 
+
+/* ══════════════════════════════════════════════════════════════════════
+   RECEPTURE — koliko grama kojeg artikla troši jedan napitak
+   ══════════════════════════════════════════════════════════════════════ */
+function hrPl(n,a,b,c){ n=Math.abs(n); const d=n%10, s=n%100; return n+' '+((d===1&&s!==11)?a:(d>=2&&d<=4&&(s<12||s>14))?b:c); }
+function dozaArt(p){
+  if(!p) return 0;
+  const ap=(typeof AP_SEL!=='undefined'&&AP_SEL&&AP_SEL!=='all')?AP_SEL:null;
+  /* doza iz recepture gdje je artikl glavni sastojak (za odabrani aparat) */
+  let d=0;
+  (D.recepture||[]).forEach(r=>{ if(ap && !rcVrijedi(r,ap)) return; const x=(r.sastojci||[])[0];
+    const g=x?parseFloat(x.g)||0:0; if(x && x.artikl_id===p.id && g>0 && (!d||g>d)) d=g; });
+  if(p.name==='Protein Prah' || p.category==='Proteinski napitak') return (ap && d) ? d : GRAMA_PO_NAPITKU;
+  if(!d) (D.recepture||[]).forEach(r=>(r.sastojci||[]).forEach(x=>{ const g=parseFloat(x.g)||0; if(x.artikl_id===p.id && g>0 && (!d||g>d)) d=g; }));
+  return d;
+}
+function napP(p){ const d=dozaArt(p); if(!d) return null; const n=Number(p.stock)||0; return n<0?-Math.ceil(Math.abs(n)/d):Math.floor(n/d); }
+function napTxtP(p){ const n=napP(p); return n===null?'doza nije upisana':n+' nap.'; }
+function rcEur(x){ return (Number(x)||0).toFixed(2).replace('.',',')+' €'; }
+function rcNorm(s){
+  return String(s||'').toLowerCase().replace(/&/g,' and ').replace(/\./g,'')
+    .replace(/[+,()'"]/g,' ').replace(/-/g,' ').replace(/\s+/g,' ').trim();
+}
+/* jedan korak tekućeg stanja: skine prodaju s artikala, vrati stanje glavnog artikla */
+function prodSnapStep(run,e){
+  if(Array.isArray(e.sastojci)&&e.sastojci.length){
+    e.sastojci.forEach(x=>{ run[x.artikl_id]=(run[x.artikl_id]||0)-(parseFloat(x.g)||0); });
+    const g=e.sastojci[0].artikl_id; return gp(g)?run[g]:null;
+  }
+  const k=prodKey(e.artikl,e.okus,e.artikl_id); if(!gp(k)) return null;
+  run[k]=(run[k]||0)-(parseFloat(e.potrebnoG)||0); return run[k];
+}
+function rcArt(naziv, okus){
+  const P=D.products;
+  if(okus){ const p=P.find(p=>p.name==='Protein Prah'&&p.flavor===okus)||P.find(p=>p.flavor===okus); return p?p.id:''; }
+  const n=rcNorm(naziv);
+  const p=P.find(p=>rcNorm(p.category)===n)||P.find(p=>rcNorm(p.name).indexOf(n)===0)||P.find(p=>rcNorm(p.name).includes(n));
+  return p?p.id:'';
+}
+function rcSeed(){
+  const iskl = getAp('ap_vs001') ? ['ap_vs001'] : [];
+  const kreatin = rcArt('Creatine Monohydrate');
+  const prot = [['Vanilla Madagascar','Vanilla Madagascar'],['Chocolate Hazelnut','Chocolate-Hazelnut'],
+                ['Swiss Chocolate Supreme','Swiss Chocolate Supreme'],['Cookies and Cream','Cookies & Cream'],['Strawberry','Strawberry']];
+  const id = n => 'rc_'+rcNorm(n).replace(/ /g,'_');
+  const L=[];
+  prot.forEach(([n,f])=>L.push({id:id(n), naziv:n, cijena:2.90, aparati:[], iskljuceni:iskl.slice(),
+    sastojci:[{artikl_id:rcArt('',f), g:RC_DOZE.protein}]}));
+  prot.forEach(([n,f])=>L.push({id:id(n+' creatine'), naziv:n+' + Creatine', cijena:3.40, aparati:[], iskljuceni:iskl.slice(),
+    sastojci:[{artikl_id:rcArt('',f), g:RC_DOZE.protein},{artikl_id:kreatin, g:RC_DOZE.kreatinUzProtein}]}));
+  [['Creatine Monohydrate',0.70,'Creatine Monohydrate',RC_DOZE.kreatin],['Cre-Amino Lemon Cola',1.90,'Cre-Amino',RC_DOZE.creAmino],
+   ['Marine Collagen Raspberry',2.20,'Marine Collagen',RC_DOZE.kolagen],['N.O.KO Pre-Workout',2.50,'N.O.KO Pre-Workout',RC_DOZE.preWorkout]]
+   .forEach(([n,c,a,g])=>L.push({id:id(n), naziv:n, cijena:c, aparati:[], iskljuceni:iskl.slice(),
+     sastojci:[{artikl_id:rcArt(a), g:g}]}));
+  return L;
+}
+/* doze po napitku (protein uvijek 27 g) */
+const RC_DOZE = {protein:30, kreatin:5, kreatinUzProtein:3, creAmino:10, kolagen:12, preWorkout:20};
+/* ranije tvorničke vrijednosti — mijenjaju se samo ako ih korisnik nije sam promijenio */
+const RC_STARE = {protein:[27], kreatinUzProtein:[0,5]};
+function ensureRecepture(){
+  if(!Array.isArray(D.recepture)){ D.recepture = rcSeed(); D.recepture.forEach(r=>r.dozeV3=true); return; }
+  rcDopuniDoze();
+}
+/* recepture stvorene prije upisa doza: popuni samo prazne (0 g) doze i preračunaj već uvezene prodaje */
+function rcDopuniDoze(){
+  const tvornicke={}; rcSeed().forEach(r=>tvornicke[r.id]=r);
+  const promijenjene=[];
+  (D.recepture||[]).forEach(r=>{
+    if(r.dozeV3) return; r.dozeV3=true;
+    const t=tvornicke[r.id]; if(!t) return;
+    const kombinacija=(t.sastojci||[]).length>1;
+    let ima=false;
+    (r.sastojci||[]).forEach((s,i)=>{ const ts=t.sastojci[i]; if(!ts||!(ts.g>0)) return;
+      if(!s.artikl_id) s.artikl_id=ts.artikl_id;
+      if(s.artikl_id!==ts.artikl_id) return;
+      const g=parseFloat(s.g)||0;
+      const stara = i===0 && /protein_prah/.test(ts.artikl_id) ? RC_STARE.protein
+                  : (kombinacija && i===1) ? RC_STARE.kreatinUzProtein : [0];
+      if((g===0 || stara.includes(g)) && g!==ts.g){ s.g=ts.g; ima=true; } });
+    if(ima) promijenjene.push(r);
+  });
+  let n=0; promijenjene.forEach(r=>{ n+=rcPrimijeni(r); });
+  if(promijenjene.length) setTimeout(()=>toast('✓ Upisane doze za '+promijenjene.length+' receptura'+(n?' · preračunato prodaja: '+n:'')),600);
+}
+function rcVrijedi(r, apId){ const a=r.aparati||[], x=r.iskljuceni||[]; return (!a.length||a.includes(apId)) && !x.includes(apId); }
+function findRecipe(naziv, apId){
+  const n=rcNorm(naziv);
+  const ok=(D.recepture||[]).filter(r=>(rcNorm(r.naziv)===n||(r.aliasi||[]).some(a=>rcNorm(a)===n)) && rcVrijedi(r,apId));
+  return ok.find(r=>(r.aparati||[]).includes(apId)) || ok[0] || null;
+}
+function rcSastojciZa(r, kom){
+  return (r.sastojci||[]).filter(s=>s.artikl_id && gp(s.artikl_id))
+    .map(s=>({artikl_id:s.artikl_id, g:Math.round(kom*(parseFloat(s.g)||0)*10)/10}));
+}
+function rcNepotpuna(r){ return !(r.sastojci||[]).length || (r.sastojci||[]).some(s=>!s.artikl_id||!gp(s.artikl_id)||!(parseFloat(s.g)>0)); }
+function rcPogadja(r,e){
+  return e.receptura_id===r.id ||
+    (!e.receptura_id && e.bez_recepture && rcNorm(e.okus)===rcNorm(r.naziv) && rcVrijedi(r,e.aparat_id));
+}
+/* primijeni (nove) doze recepture na već uvezene prodaje */
+function rcPrimijeni(r){
+  let n=0;
+  D.prodaja.forEach(e=>{
+    if(!rcPogadja(r,e)) return;
+    const sas=rcSastojciZa(r, parseInt(e.kom)||0);
+    e.sastojci=sas; e.receptura_id=r.id; delete e.bez_recepture;
+    e.okus=r.naziv;
+    e.potrebnoG=Math.round(sas.reduce((a,x)=>a+x.g,0)*10)/10;
+    const g=(sas[0]||{}).artikl_id||''; e.artikl_id=g; const mp=gp(g); e.artikl=mp?mp.name:r.naziv;
+    n++;
+  });
+  if(n) forceRepairUnits(true);
+  return n;
+}
+
+function renderRecepture(){
+  const L=D.recepture||[];
+  const nb=document.getElementById('rc-nb');
+  if(nb){ const n=L.filter(rcNepotpuna).length; nb.textContent=n; nb.style.display=n?'':'none'; }
+  const tb=document.getElementById('rctb'); if(!tb) return;
+  if(!L.length){ tb.innerHTML='<tr><td colspan="6"><div class="empty"><p>Nema receptura. Dodaj prvu gumbom „Nova receptura".</p></div></td></tr>'; return; }
+  const kom={}; D.prodaja.forEach(e=>{ if(e.receptura_id) kom[e.receptura_id]=(kom[e.receptura_id]||0)+(parseInt(e.kom)||0); });
+  tb.innerHTML=L.map(r=>{
+    const sas=(r.sastojci||[]).map(s=>{
+      const p=gp(s.artikl_id), g=parseFloat(s.g)||0, ok=p&&g>0;
+      return '<div class="rc-s"><span>'+escA(p?prodLabel(p):'— artikl nije odabran —')+'</span><b class="'+(ok?'':'rc-miss')+'">'+(g>0?(String(g).replace('.',','))+' g':'? g')+'</b></div>';
+    }).join('') || '<span class="rc-miss">nema sastojaka</span>';
+    const ap=apList().filter(a=>rcVrijedi(r,a.id)).map(a=>'<span class="b bBl">'+escA(a.oznaka)+'</span>').join(' ') || '<span class="b bN">nijedan</span>';
+    const st=rcNepotpuna(r)?'<span class="b bO">Upiši doze</span>':'<span class="b bG">Spremno</span>';
+    const k=kom[r.id]||0;
+    return '<tr><td><strong>'+escA(r.naziv)+'</strong>'+(k?'<br><small style="color:var(--tx3)">prodano '+hrPl(k,'napitak','napitka','napitaka')+'</small>':'')+'</td>'+
+      '<td style="white-space:nowrap">'+(r.cijena?rcEur(r.cijena):'—')+'</td><td>'+sas+'</td><td>'+ap+'</td><td>'+st+'</td>'+
+      '<td><div class="ta"><button class="ib bsm" onclick="openRc(\''+r.id+'\')" title="Uredi">'+editIco()+'</button></div></td></tr>';
+  }).join('');
+}
+let eRcId=null;
+function openRc(id){
+  ensureRecepture();
+  const r = id ? D.recepture.find(x=>x.id===id) : {naziv:'',cijena:'',sastojci:[],aparati:[],iskljuceni:[]};
+  if(!r) return;
+  eRcId=id||null;
+  document.getElementById('rc-title').textContent=id?r.naziv:'Nova receptura';
+  document.getElementById('rc-naziv').value=r.naziv||'';
+  document.getElementById('rc-cij').value=r.cijena?String(r.cijena):'';
+  document.getElementById('rc-del').style.display=id?'':'none';
+  const w=document.getElementById('rc-sas'); w.innerHTML='';
+  (r.sastojci&&r.sastojci.length?r.sastojci:[{artikl_id:'',g:''}]).forEach(s=>rcAddSas(s));
+  document.getElementById('rc-ap').innerHTML=apList().map(a=>
+    '<label class="rc-chk"><input type="checkbox" value="'+a.id+'"'+(rcVrijedi(r,a.id)?' checked':'')+'><span>'+escA(apLabel(a))+'</span></label>').join('');
+  openMo('mo-rc');
+}
+function rcAddSas(s){
+  s=s||{artikl_id:'',g:''};
+  const d=document.createElement('div'); d.className='rc-row';
+  d.innerHTML='<select class="rc-art"><option value="">— odaberi artikl —</option>'+
+    D.products.map(p=>'<option value="'+escA(p.id)+'"'+(p.id===s.artikl_id?' selected':'')+'>'+escA(p.name+(p.flavor&&p.flavor!=='Suplementi'&&p.flavor!=='Ostalo'?' — '+p.flavor:''))+'</option>').join('')+
+    '</select><input class="rc-g" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0" value="'+(s.g===''||s.g==null||+s.g===0?'':s.g)+'"><span class="rc-u">g</span>'+
+    '<button type="button" class="ib bsm" onclick="this.parentNode.remove()" title="Ukloni sastojak">✕</button>';
+  document.getElementById('rc-sas').appendChild(d);
+}
+function saveRc(){
+  const naziv=document.getElementById('rc-naziv').value.trim();
+  if(!naziv){ toast('Upiši naziv napitka točno kako piše u Excel tablici.','warn'); return; }
+  const cijena=parseFloat(String(document.getElementById('rc-cij').value).replace(',','.'))||0;
+  const sastojci=[...document.querySelectorAll('#rc-sas .rc-row')].map(row=>({
+      artikl_id:row.querySelector('.rc-art').value,
+      g:parseFloat(String(row.querySelector('.rc-g').value).replace(',','.'))||0 }))
+    .filter(s=>s.artikl_id||s.g);
+  const ukljuceni=[...document.querySelectorAll('#rc-ap input')].filter(i=>i.checked).map(i=>i.value);
+  if(!ukljuceni.length){ toast('Odaberi barem jedan aparat.','warn'); return; }
+  const iskljuceni=apList().map(a=>a.id).filter(id=>!ukljuceni.includes(id));
+  const sudar=(D.recepture||[]).find(x=>x.id!==eRcId && rcNorm(x.naziv)===rcNorm(naziv) && ukljuceni.some(id=>rcVrijedi(x,id)));
+  if(sudar){ toast('Receptura „'+sudar.naziv+'" već vrijedi za neki od odabranih aparata.','warn'); return; }
+  let r = eRcId ? D.recepture.find(x=>x.id===eRcId) : null;
+  const novo=!r;
+  if(!r){ r={id:'rc_'+uid()}; D.recepture.push(r); }
+  const prije=JSON.stringify([r.naziv,r.sastojci,r.iskljuceni]);
+  Object.assign(r,{naziv,cijena,sastojci,aparati:[],iskljuceni});
+  closeMo('mo-rc');
+  const brojProd=D.prodaja.filter(e=>rcPogadja(r,e)).length;
+  if(brojProd && (novo || prije!==JSON.stringify([r.naziv,r.sastojci,r.iskljuceni]))){
+    if(confirm('Već uvezenih prodaja ovog napitka: '+brojProd+'.\n\nOK = preračunaj i njih s ovim dozama (zaliha se ispravi unatrag)\nOdustani = doze vrijede samo za buduće uvoze')){
+      const n=rcPrimijeni(r); renderAll(); toast('✓ Receptura spremljena · preračunato prodaja: '+n); return;
+    }
+  }
+  renderAll(); toast('✓ Receptura spremljena');
+}
+function delRc(){
+  const r=(D.recepture||[]).find(x=>x.id===eRcId); if(!r) return;
+  if(!confirm('Obrisati recepturu „'+r.naziv+'"?\nVeć uvezene prodaje ostaju kakve jesu.')) return;
+  D.recepture=D.recepture.filter(x=>x.id!==eRcId); closeMo('mo-rc'); renderAll(); toast('Receptura obrisana.','warn');
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   UVOZ ZAJEDNIČKE EXCEL TABLICE — svaki red na svoj aparat
+   ══════════════════════════════════════════════════════════════════════ */
+function apByStroj(b){
+  const n=String(b||'').trim().toUpperCase(); if(!n) return null;
+  return apList().find(a=>String(a.strojBroj||'').trim().toUpperCase()===n)
+      || apList().find(a=>String(a.serijski||'').trim().toUpperCase()===n) || null;
+}
 function importPnExcel(input){
   if(!input.files[0]) return;
   if(typeof XLSX === 'undefined'){toast('XLSX biblioteka nije učitana!','err');return;}
-  const file = input.files[0];
-  const reader = new FileReader();
-  reader.onload = e => {
+  const file=input.files[0];
+  const reader=new FileReader();
+  reader.onload=e=>{
     try{
-      const wb = XLSX.read(e.target.result, {type:'binary'});
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:null});
-      const datum = rows[1] && rows[1][0] ? String(rows[1][0]).trim().slice(0,10) : td();
-      // Stupci: Goods Name | Machine Number | Machine Name | Merchant | Orders | Amount
-      let stroj='', strojIme='';
-      for(let i=3;i<rows.length;i++){ const r=rows[i]; if(r&&r[0]&&r[1]){ stroj=String(r[1]).trim(); strojIme=r[2]?String(r[2]).trim():''; break; } }
-      const go = apId => { pnImportRows(rows, datum, file, apId, stroj); input.value=''; };
-      const hit = stroj ? apList().find(a=>String(a.strojBroj||'').trim()===stroj || String(a.serijski||'').trim()===stroj) : null;
-      if(hit) return go(hit.id);
-      if(apList().length===1) return go(apList()[0].id);
-      pickApForImport(stroj ? stroj+(strojIme?' ('+strojIme+')':'') : '', go);
-    } catch(err){
-      toast('❌ Greška pri uvozu: '+err.message, 'err');
-      console.error(err);
-    }
+      const wb=XLSX.read(e.target.result,{type:'binary'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:null});
+      const datum=rows[1]&&rows[1][0]?String(rows[1][0]).trim().slice(0,10):td();
+      input.value='';
+      pnUvoz(rows, datum, file.name).catch(err=>{ console.error(err); toast('❌ Greška pri uvozu: '+err.message,'err'); });
+    }catch(err){ toast('❌ Greška pri uvozu: '+err.message,'err'); console.error(err); }
   };
   reader.readAsBinaryString(file);
 }
+function rcBezKvacica(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d'); }
+function pnPitajAparat(stroj, ime, poznati){
+  return new Promise(res=>{
+    const L=document.getElementById('aps-list');
+    document.getElementById('aps-eye').textContent='UVOZ EXCELA · NEPOZNAT STROJ';
+    document.getElementById('aps-title').textContent='Kojem aparatu pripada '+stroj+'?';
+    const n=rcBezKvacica(ime);
+    const prijedlog = n ? apList().find(a=>{ const l=rcBezKvacica(a.lokacija); return l && (l.includes(n)||n.includes(l.split(' ')[0])); }) : null;
+    window._apPickCb=id=>{ closeMo('mo-apsel'); document.getElementById('aps-eye').textContent='PRIKAZ'; document.getElementById('aps-title').textContent='Odaberi aparat'; res(id); };
+    const red=a=>'<div class="apsel-row" onclick="_apPickCb(\''+a.id+'\')"'+(prijedlog&&a.id===prijedlog.id?' style="background:rgba(0,122,255,.10)"':'')+'>'+apIco('box','o')+
+      '<div><b>'+escA(apLabel(a))+(prijedlog&&a.id===prijedlog.id?' <span class="b bBl" style="display:inline-block;width:auto;margin:0 0 0 8px;padding:2px 8px;vertical-align:middle">Prijedlog</span>':'')+'</b>'+
+      '<span>Broj u Excel izvozu: '+escA(a.strojBroj||'—')+'</span></div></div>';
+    const lista = prijedlog ? [prijedlog].concat(apList().filter(a=>a.id!==prijedlog.id)) : apList();
+    L.innerHTML='<div style="padding:12px 14px;font-size:13px;line-height:1.5;color:var(--tx2)">'+
+      (poznati?'Ostali strojevi iz tablice ('+escA(poznati)+') raspoređeni su automatski. ':'')+
+      'Broj <b style="color:var(--tx)">'+escA(stroj)+'</b>'+(ime?' (<b style="color:var(--tx)">'+escA(ime)+'</b>)':'')+' nije upisan ni kod jednog aparata. '+
+      'Odaberi kojem pripada — broj se zapamti i ovo se više neće pitati.</div>'+lista.map(red).join('');
+    openMo('mo-apsel');
+  });
+}
+function pnVratiZalihu(p){
+  if(Array.isArray(p.sastojci)&&p.sastojci.length){
+    p.sastojci.forEach(x=>{ const pr=gp(x.artikl_id); if(pr) pr.stock=(pr.stock||0)+(parseFloat(x.g)||0); }); return; }
+  const pr=gp(prodKey(p.artikl,p.okus,p.artikl_id)); if(pr) pr.stock=(pr.stock||0)+(parseFloat(p.potrebnoG)||0);
+}
+async function pnUvoz(rows, datum, fname){
+  ensureRecepture();
+  const stavke=[];
+  for(let i=3;i<rows.length;i++){
+    const r=rows[i]; if(!r||!r[0]) continue;
+    stavke.push({ naziv:String(r[0]).trim(), stroj:String(r[1]==null?'':r[1]).trim(), ime:String(r[2]==null?'':r[2]).trim(),
+                  kom:parseInt(r[4])||0, iznos:parseFloat(r[5])||0 });
+  }
+  if(!stavke.length){ toast('Tablica nema stavki prodaje.','warn'); return; }
 
-function pnImportRows(rows, datum, file, apId, stroj){
-  const ap = getAp(apId); if(!ap){ toast('Aparat nije pronađen.','err'); return; }
-  if(stroj && !ap.strojBroj) ap.strojBroj = stroj;
-  const stari = D.prodaja.filter(p => p.datum === datum && p.aparat_id === apId && String(p.kanal||'').includes('(auto)'));
-  if(stari.length){
-    const komStaro = stari.reduce((s,p)=>s+(parseInt(p.kom)||0),0);
-    if(!confirm('Prodaja za '+hrDatKr(datum)+' ('+ap.oznaka+') je već uvezena — '+stari.length+' stavki, '+komStaro+' napitaka.\n\nOK = zamijeni stari uvoz novim (bez duplikata)\nOdustani = ne mijenjaj ništa')) return;
-    /* vrati zalihu koju je stari uvoz skinuo, pa ukloni te zapise */
-    stari.forEach(p=>{
-      const pr = D.products.find(x=>x.id===p.artikl_id) || D.products.find(x=>x.flavor===p.okus);
-      if(pr) pr.stock = (pr.stock||0) + (parseFloat(p.potrebnoG)||0);
-    });
-    const izbaci = new Set(stari.map(p=>p.id));
-    D.prodaja = D.prodaja.filter(p=>!izbaci.has(p.id));
+  // 1) broj stroja -> aparat
+  const mapa={}, preskoceni=[];
+  for(const b of [...new Set(stavke.map(s=>s.stroj))]){
+    let ap=apByStroj(b);
+    if(!ap && !b && apList().length===1) ap=apList()[0];
+    if(!ap){
+      const ime=(stavke.find(s=>s.stroj===b)||{}).ime||'';
+      const poznati=[...new Set(stavke.map(s=>s.stroj))].map(apByStroj).filter(Boolean).map(a=>a.oznaka).join(', ');
+      const id=await pnPitajAparat(b||'bez broja', ime, poznati);
+      ap=id?getAp(id):null;
+      if(ap && b){
+        const stari=String(ap.strojBroj||'').trim();
+        if(!stari) ap.strojBroj=b;
+        else if(stari!==b && confirm(ap.oznaka+' ima upisan broj u Excel izvozu: '+stari+'\nU tablici piše: '+b+(ime?' ('+ime+')':'')+'\n\nOK = zamijeni s '+b+' (ako je '+stari+' pogrešno upisan)\nOdustani = ostavi '+stari+' (ovaj uvoz svejedno prolazi)')) ap.strojBroj=b;
+      }
+    }
+    if(ap) mapa[b]=ap.id; else preskoceni.push((b||'bez broja')+' — '+hrPl(stavke.filter(s=>s.stroj===b).length,'stavka','stavke','stavki'));
   }
-  let uvezeno=0, preskoceno=0; const greske=[];
-  for(let i=3; i<rows.length; i++){
-    const row = rows[i];
-    if(!row || !row[0]) continue;
-    const rawName = String(row[0]).trim();
-    const okus = PN_NAME_MAP[rawName.toLowerCase()];
-    if(!okus){ greske.push(rawName); preskoceno++; continue; }
-    const kom = parseInt(row[4]) || 0;
-    const iznos = parseFloat(row[5]) || 0;
-    if(kom <= 0) continue;
-    const prod = D.products.find(p => p.flavor === okus);
-    if(!prod){ greske.push('Artikl nije pronađen: '+okus); preskoceno++; continue; }
-    const potrebnoG = kom * GRAMA_PO_NAPITKU;
-    const cij = kom > 0 ? parseFloat((iznos/kom).toFixed(2)) : 2.70;
-    prod.stock = (prod.stock||0) - potrebnoG;   /* minus dozvoljen */
-    prod.lastEntry = datum;
-    D.prodaja.push({ id:uid(), artikl_id:prod.id, artikl:prod.name, okus, kom, potrebnoG, stockPoslije:prod.stock, cij,
-      ukupno:iznos.toFixed(2), datum, kanal:apLabel(ap)+' (auto)', aparat_id:ap.id, operater:ap.lokacija||'Aparat',
-      nap:'Perla Notte uvoz — '+file.name });
-    uvezeno++;
+  const apIds=[...new Set(Object.values(mapa))];
+  if(!apIds.length){ toast('Uvoz prekinut — nijedan stroj nije pridružen aparatu.','warn'); return; }
+
+  // 2) zaštita od duplikata: isti dan + isti aparat
+  const vec=apIds.map(id=>({id, st:D.prodaja.filter(p=>p.datum===datum&&p.aparat_id===id&&String(p.kanal||'').includes('(auto)'))})).filter(x=>x.st.length);
+  if(vec.length){
+    const opis=vec.map(x=>{ const a=getAp(x.id); return '• '+(a?a.oznaka:x.id)+' — '+hrPl(x.st.length,'stavka','stavke','stavki')+', '+hrPl(x.st.reduce((s,p)=>s+(parseInt(p.kom)||0),0),'napitak','napitka','napitaka'); }).join('\n');
+    if(!confirm('Prodaja za '+hrDatKr(datum)+' je već uvezena za:\n'+opis+'\n\nOK = zamijeni stari uvoz novim (bez duplikata)\nOdustani = ne mijenjaj ništa')) return;
+    const izbaci=new Set();
+    vec.forEach(x=>x.st.forEach(p=>{ pnVratiZalihu(p); izbaci.add(p.id); }));
+    D.prodaja=D.prodaja.filter(p=>!izbaci.has(p.id));
   }
+
+  // 3) knjiženje
+  const stat={}; apIds.forEach(id=>stat[id]={stavki:0,kom:0,eur:0});
+  const nepoznato=[], bezDoze=new Set(), cijene=[];
+  stavke.forEach(s=>{
+    const apId=mapa[s.stroj]; if(!apId || s.kom<=0) return;
+    const ap=getAp(apId);
+    const cij=parseFloat((s.iznos/s.kom).toFixed(2));
+    const zapis={ id:uid(), kom:s.kom, cij, ukupno:s.iznos.toFixed(2), datum, kanal:apLabel(ap)+' (auto)',
+                  aparat_id:apId, operater:ap.lokacija||'Aparat', nap:'Perla Notte uvoz — '+fname };
+    const rc=findRecipe(s.naziv, apId);
+    if(rc){
+      const sas=rcSastojciZa(rc, s.kom);
+      sas.forEach(x=>{ const p=gp(x.artikl_id); if(p){ p.stock=(p.stock||0)-x.g; p.lastEntry=datum; } });
+      const g=(sas[0]||{}).artikl_id||'', mp=gp(g);
+      D.prodaja.push(Object.assign(zapis,{ artikl_id:g, artikl:mp?mp.name:rc.naziv, okus:rc.naziv,
+        potrebnoG:Math.round(sas.reduce((a,x)=>a+x.g,0)*10)/10, sastojci:sas, receptura_id:rc.id, stockPoslije:mp?mp.stock:0 }));
+      if(rcNepotpuna(rc)) bezDoze.add(rc.naziv);
+      if(rc.cijena>0 && Math.abs(cij-rc.cijena)>0.011) cijene.push(ap.oznaka+' · '+rc.naziv+': '+rcEur(cij)+' (cjenik '+rcEur(rc.cijena)+')');
+    } else {
+      const okus=PN_NAME_MAP[s.naziv.toLowerCase()];
+      const prod=okus?D.products.find(p=>p.flavor===okus):null;
+      if(prod){
+        const g=s.kom*GRAMA_PO_NAPITKU;
+        prod.stock=(prod.stock||0)-g; prod.lastEntry=datum;      /* minus dozvoljen */
+        D.prodaja.push(Object.assign(zapis,{ artikl_id:prod.id, artikl:prod.name, okus, potrebnoG:g, stockPoslije:prod.stock }));
+      } else {
+        /* prihod se knjiži i bez recepture — zaliha se skine kad se receptura doda */
+        D.prodaja.push(Object.assign(zapis,{ artikl_id:'', artikl:s.naziv, okus:s.naziv, potrebnoG:0, bez_recepture:true }));
+        nepoznato.push(ap.oznaka+' · '+s.naziv+' — '+s.kom+' kom, '+rcEur(s.iznos));
+      }
+    }
+    const t=stat[apId]; t.stavki++; t.kom+=s.kom; t.eur+=s.iznos;
+  });
   saveData(); renderAll();
-  let msg = '✅ '+ap.oznaka+': '+(stari.length?'zamijenjen uvoz — ':'uvezeno ')+uvezeno+' artikala za '+hrDatKr(datum);
-  if(preskoceno > 0) msg += ' · preskočeno '+preskoceno+': '+greske.join(', ');
-  toast(msg, greske.length ? 'warn' : 'ok');
+  pnSazetak(datum, stat, nepoznato, [...bezDoze], cijene, preskoceni);
+}
+function pnSazetak(datum, stat, nepoznato, bezDoze, cijene, preskoceni){
+  let m=document.getElementById('mo-uvoz');
+  if(!m){ m=document.createElement('div'); m.className='mo'; m.id='mo-uvoz';
+          m.addEventListener('click',e=>{ if(e.target===m) closeMo('mo-uvoz'); }); document.body.appendChild(m); }
+  const redovi=Object.entries(stat).map(([id,t])=>{ const a=getAp(id);
+    return '<div class="uv-row"><div><b>'+escA(a?apLabel(a):id)+'</b><span>'+hrPl(t.stavki,'stavka','stavke','stavki')+' · '+hrPl(t.kom,'napitak','napitka','napitaka')+'</span></div><div class="uv-eur">'+rcEur(t.eur)+'</div></div>'; }).join('');
+  const uk=Object.values(stat).reduce((a,t)=>({kom:a.kom+t.kom,eur:a.eur+t.eur}),{kom:0,eur:0});
+  const blok=(nasl,boja,lista)=>lista.length?'<div class="uv-warn" style="border-left-color:'+boja+'"><b>'+nasl+'</b><ul>'+lista.map(x=>'<li>'+escA(x)+'</li>').join('')+'</ul></div>':'';
+  m.innerHTML='<div class="apbox" style="max-width:540px">'+
+    '<div class="apbox-h"><div class="apbox-e">UVOZ PRODAJE · '+escA(hrDatKr(datum))+'</div><div class="apbox-t">Uvezeno po aparatima</div>'+
+    '<button class="apbox-x" onclick="closeMo(\'mo-uvoz\')" aria-label="Zatvori">✕</button></div>'+
+    '<div class="apbox-b uv-b">'+redovi+
+      '<div class="uv-row uv-tot"><div><b>Ukupno</b><span>'+hrPl(uk.kom,'napitak','napitka','napitaka')+'</span></div><div class="uv-eur">'+rcEur(uk.eur)+'</div></div>'+
+      blok('Napitci bez upisane doze — prihod je uvezen, ali zaliha nije skinuta za sastojak bez grama','#FF9500',bezDoze.map(n=>n+' → upiši grame u Recepturama'))+
+      blok('Nazivi bez recepture — prihod je uvezen, zaliha nije skinuta','#FF3B30',nepoznato)+
+      blok('Cijena drukčija od cjenika u recepturi','#007AFF',cijene)+
+      blok('Preskočeni strojevi — nije odabran aparat, ništa nije uvezeno','#FF3B30',preskoceni)+
+    '</div><div class="apbox-f">'+
+      ((bezDoze.length||nepoznato.length)?'<button class="apbtn sec" onclick="closeMo(\'mo-uvoz\');gv(\'recepture\')">Otvori Recepture</button>':'')+
+      '<button class="apbtn pri" style="flex:1" onclick="closeMo(\'mo-uvoz\')">U redu</button></div></div>';
+  openMo('mo-uvoz');
 }
 
 function toggleProdGroup(gid){
@@ -4020,7 +4361,7 @@ function renderCharts(){
   }
 }
 
-function renderAll(){ensureAparati();updSels();renderDb();renderFak();renderStr();renderNrm();renderStan();renderArti();renderDob();renderPov();renderProdaja();updCrit();updDl();updFakDobSel();updApUI();renderApPanel();renderPrihodi();renderAparati();saveData();renderCharts();}
+function renderAll(){ensureAparati();ensureRecepture();renderRecepture();updSels();renderDb();renderFak();renderStr();renderNrm();renderStan();renderArti();renderDob();renderPov();renderProdaja();updCrit();updDl();updFakDobSel();updApUI();renderApPanel();renderPrihodi();renderAparati();saveData();renderCharts();}
 function updSels(){
   ['sart','nart'].forEach(id=>{
     const sel=document.getElementById(id);if(!sel)return;
@@ -4043,7 +4384,7 @@ function renderDb(){
   document.getElementById('s-art').textContent=D.products.length;
   document.getElementById('s-dob').textContent=D.dobavljaci.length;
   // Kritično = artikli s manje od 20 napitaka
-  document.getElementById('s-krit').textContent=D.products.filter(p=>napOd(p.stock)<20).length;
+  document.getElementById('s-krit').textContent=D.products.filter(p=>{ const n=napP(p); return n===null ? (Number(p.stock)||0)<=0 : n<20; }).length;
 
   const rc=document.getElementById('db-recent');
   rc.innerHTML=!D.fakture.length
@@ -4061,7 +4402,7 @@ function renderDb(){
   const tb=document.getElementById('dbtb');
   if(!D.products.length){tb.innerHTML='<tr><td colspan="8"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8"/></svg><p>Nema artikala. Dodajte zalihu putem Ulaz po fakturi.</p></div></td></tr>';return;}
   tb.innerHTML=D.products.map(p=>{const n=gn(p.id);const s=ss(p.id);const pct=n?Math.min(100,Math.round(p.stock/n.opt*100)):null;
-    return`<tr><td><strong>${p.name}</strong></td><td>${p.flavor||'—'}</td><td><span class="b bBl">${p.category}</span></td><td>📍 ${p.city}</td><td><strong ${Number(p.stock)<0?'class="gneg" style="font-size:15px"':''}>${gTxt(p.stock)}</strong><br><small style="color:${Number(p.stock)<0?'var(--red)':'var(--tx3)'}">${kgTxt(p.stock)} · ${napOd(p.stock)} nap.${Number(p.stock)<0?' · DUG':''}</small></td><td>${n?n.min+'/'+n.opt+' '+n.jed:'<span style="color:var(--tx3)">—</span>'}</td><td>${sbadge(s)}</td><td>${pct!==null?`<div><div style="font-size:11px;color:var(--tx2)">${pct}%</div><div class="sbar"><div class="sbf" style="width:${pct}%;background:${pct<30?'var(--red)':pct<60?'var(--orange)':'var(--green)'}"></div></div></div>`:'—'}</td></tr>`;
+    return`<tr><td><strong>${p.name}</strong></td><td>${p.flavor||'—'}</td><td><span class="b bBl">${p.category}</span></td><td>📍 ${p.city}</td><td><strong ${Number(p.stock)<0?'class="gneg" style="font-size:15px"':''}>${gTxt(p.stock)}</strong><br><small style="color:${Number(p.stock)<0?'var(--red)':'var(--tx3)'}">${kgTxt(p.stock)} · ${napTxtP(p)}${Number(p.stock)<0?' · DUG':''}</small></td><td>${n?n.min+'/'+n.opt+' '+n.jed:'<span style="color:var(--tx3)">—</span>'}</td><td>${sbadge(s)}</td><td>${pct!==null?`<div><div style="font-size:11px;color:var(--tx2)">${pct}%</div><div class="sbar"><div class="sbf" style="width:${pct}%;background:${pct<30?'var(--red)':pct<60?'var(--orange)':'var(--green)'}"></div></div></div>`:'—'}</td></tr>`;
   }).join('');
 }
 function renderFak(){
@@ -4179,7 +4520,7 @@ function renderNrm(){const tb=document.getElementById('nrmtb');const en=Object.e
       <td><div class="ta"><button class="ib bsm" onclick="editNrm('${id}')" title="Uredi">${editIco()}</button><button class="ib bsm" onclick="delNrm('${id}')" title="Obriši">${delIco()}</button></div></td>
     </tr>`;}).join('');}
 function renderStan(){const tb=document.getElementById('stantb');let pr=D.products;if(fSts)pr=pr.filter(p=>ss(p.id)===fSts);if(fCity)pr=pr.filter(p=>p.city===fCity);if(fCat)pr=pr.filter(p=>p.category===fCat);if(!pr.length){tb.innerHTML='<tr><td colspan="10"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8"/></svg><p>Nema artikala s odabranim filterima.</p></div></td></tr>';return;}
-  tb.innerHTML=pr.map((p,i)=>{const n=gn(p.id);const s=ss(p.id);return`<tr><td style="color:var(--tx3)">${i+1}</td><td><strong>${p.name}</strong></td><td>${p.flavor||'—'}</td><td><span class="b bBl">${p.category}</span></td><td>📍 ${p.city}</td><td><strong ${Number(p.stock)<0?'class="gneg" style="font-size:15px"':''}>${gTxt(p.stock)}</strong><br><small style="color:${Number(p.stock)<0?'var(--red)':'var(--tx3)'}">${kgTxt(p.stock)} · ${napOd(p.stock)} nap.${Number(p.stock)<0?' · DUG':''}</small></td><td>${n?n.min+' '+n.jed:'—'}</td><td>${sbadge(s)}</td><td style="color:var(--tx3);font-size:12px">${p.lastEntry||'—'}</td><td><div class="ta"><button class="ib bsm" onclick="editArt('${p.id}')" title="Uredi">${editIco()}</button><button class="ib bsm" onclick="delArt('${p.id}')" title="Obriši">${delIco()}</button></div></td></tr>`;}).join('');}
+  tb.innerHTML=pr.map((p,i)=>{const n=gn(p.id);const s=ss(p.id);return`<tr><td style="color:var(--tx3)">${i+1}</td><td><strong>${p.name}</strong></td><td>${p.flavor||'—'}</td><td><span class="b bBl">${p.category}</span></td><td>📍 ${p.city}</td><td><strong ${Number(p.stock)<0?'class="gneg" style="font-size:15px"':''}>${gTxt(p.stock)}</strong><br><small style="color:${Number(p.stock)<0?'var(--red)':'var(--tx3)'}">${kgTxt(p.stock)} · ${napTxtP(p)}${Number(p.stock)<0?' · DUG':''}</small></td><td>${n?n.min+' '+n.jed:'—'}</td><td>${sbadge(s)}</td><td style="color:var(--tx3);font-size:12px">${p.lastEntry||'—'}</td><td><div class="ta"><button class="ib bsm" onclick="editArt('${p.id}')" title="Uredi">${editIco()}</button><button class="ib bsm" onclick="delArt('${p.id}')" title="Obriši">${delIco()}</button></div></td></tr>`;}).join('');}
 /* ── ARTIKLI FORM ── */
 let eArtFormId=null;
 function resetArtForm(){
@@ -4539,21 +4880,19 @@ function exProdMjesec(tip){
     grouped[e.datum].push(e);
   });
 
-  // Rekonstruiraj stockPoslije iz faktura kronološki
+  // Rekonstruiraj stanje po artiklu kronološki
   const snapshots={};
-  const byArtikl={};
-  [...D.prodaja].sort((a,b)=>(a.datum||'').localeCompare(b.datum||'')).forEach(e=>{
-    if(!byArtikl[e.artikl_id])byArtikl[e.artikl_id]=[];
-    byArtikl[e.artikl_id].push(e);
-  });
-  Object.entries(byArtikl).forEach(([artId,entries])=>{
-    const pr=gp(artId); const okus=pr?pr.flavor:'';
-    let run=0;
+  {
+    const run={};
     D.fakture.forEach(f=>(f.stavke||[]).forEach(s=>{
-      if(s.okus===okus){let g=parseFloat(s.kolicina)||0;if(s.jedinica==='pakiranje')g*=G_PO_PAKIRANJU;else if(s.jedinica==='kg')g*=1000;run+=g;}
+      let g=parseFloat(s.kolicina)||0;
+      if(s.jedinica==='pakiranje') g*=G_PO_PAKIRANJU; else if(s.jedinica==='kg') g*=1000;
+      const k=prodKey(s.artikl,s.okus,s.artikl_id); run[k]=(run[k]||0)+g;
     }));
-    entries.forEach(e=>{run-=Number(e.potrebnoG)||0;snapshots[e.id]=Math.round(run);});
-  });
+    [...D.prodaja].sort((a,b)=>(a.datum||'').localeCompare(b.datum||'')).forEach(e=>{
+      const v=prodSnapStep(run,e); if(v!=null) snapshots[e.id]=Math.round(v);
+    });
+  }
 
   // Generiraj HTML tablice po danima — expandirane
   const daniHtml=Object.entries(grouped).reverse().map(([dan,entries])=>{
@@ -4691,6 +5030,7 @@ function impAll(inp){
       if(d.stroj)      D.stroj     = d.stroj;
       if(d.prodaja)    D.prodaja   = d.prodaja;
       if(Array.isArray(d.aparati) && d.aparati.length) D.aparati = d.aparati;
+      if(Array.isArray(d.recepture)) D.recepture = d.recepture;
       if(d.normativi)  D.normativi = d.normativi;
       if(d.povijest)   D.povijest  = d.povijest;
       if(d.dobavljaci && d.dobavljaci.length > 0) D.dobavljaci = d.dobavljaci;
@@ -4721,61 +5061,42 @@ function forceRepairUnits(silent){
     });
   });
 
-  // KORAK 2: Rekonstruiraj stock od nule za sve artikle
-  // stock = sum(ulazi iz faktura) - sum(prodaja)
+  // KORAK 2: Rekonstruiraj stock od nule za sve artikle — po ARTIKLU, ne po okusu
   const ulazi = {};
   D.fakture.forEach(f=>{
     (f.stavke||[]).forEach(s=>{
-      const okus = s.okus||'';
       let g = parseFloat(s.kolicina)||0;
       if(s.jedinica==='pakiranje') g *= G_PO_PAKIRANJU;
       else if(s.jedinica==='kg') g *= 1000;
-      // 'g' ostaje kakvo jest
-      ulazi[okus] = (ulazi[okus]||0) + g;
+      const k = prodKey(s.artikl, s.okus, s.artikl_id);
+      ulazi[k] = (ulazi[k]||0) + g;
     });
   });
-
   const prodano = {};
   D.prodaja.forEach(e=>{
-    const okus = e.okus||'';
-    prodano[okus] = (prodano[okus]||0) + (parseFloat(e.potrebnoG)||0);
+    if(Array.isArray(e.sastojci)&&e.sastojci.length){
+      e.sastojci.forEach(x=>{ prodano[x.artikl_id]=(prodano[x.artikl_id]||0)+(parseFloat(x.g)||0); });
+      return;
+    }
+    const k = prodKey(e.artikl, e.okus, e.artikl_id);
+    prodano[k] = (prodano[k]||0) + (parseFloat(e.potrebnoG)||0);
   });
-
   const otpisano = {};
-  D.stroj.forEach(e=>{
-    // Pronađi okus iz artikl_id
-    const p = gp(e.artikl_id||'');
-    const okus = p ? (p.flavor||'') : '';
-    otpisano[okus] = (otpisano[okus]||0) + (parseFloat(e.kolicina)||0);
-  });
+  D.stroj.forEach(e=>{ const k=e.artikl_id||''; otpisano[k]=(otpisano[k]||0)+(parseFloat(e.kolicina)||0); });
 
-  // Primijeni na sve proizvode
   let fixedStock = 0;
   D.products.forEach(pr=>{
-    const okus = pr.flavor||'';
-    const u = ulazi[okus]||0;
-    const p = prodano[okus]||0;
-    const o = otpisano[okus]||0;
-    const noviStock = Math.round(u - p - o);   /* minus dozvoljen */
-    if(Math.abs(noviStock - (pr.stock||0)) > 1){
-      console.log(`Stock ${okus}: ${pr.stock} -> ${noviStock}g`);
-      fixedStock++;
-    }
+    const noviStock = Math.round((ulazi[pr.id]||0) - (prodano[pr.id]||0) - (otpisano[pr.id]||0));   /* minus dozvoljen */
+    if(Math.abs(noviStock - (pr.stock||0)) > 1) fixedStock++;
     pr.stock = noviStock;
     pr.unit = 'g';
   });
 
   // KORAK 3: Rekonstruiraj stockPoslije u prodajama kronološki
-  const running = {};
-  D.products.forEach(pr=>{ running[pr.flavor||''] = ulazi[pr.flavor||'']||0; });
-  const prodSorted = [...D.prodaja].sort((a,b)=>(a.datum||'').localeCompare(b.datum||''));
-  prodSorted.forEach(e=>{
-    const okus = e.okus||'';
-    const g = parseFloat(e.potrebnoG)||0;
-    running[okus] = (running[okus]||0) - g;   /* minus dozvoljen */
-    // Ažuriraj originalni objekt
-    const orig = D.prodaja.find(x=>x.id===e.id);
-    if(orig) orig.stockPoslije = Math.round(running[okus]);
+  const running = Object.assign({}, ulazi);
+  [...D.prodaja].sort((a,b)=>(a.datum||'').localeCompare(b.datum||'')).forEach(e=>{
+    const v = prodSnapStep(running, e);
+    if(v!=null) e.stockPoslije = Math.round(v);
   });
 
   saveData();
